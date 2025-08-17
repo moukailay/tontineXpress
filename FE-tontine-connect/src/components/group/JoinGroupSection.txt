@@ -1,0 +1,87 @@
+import React, { useState } from 'react';
+import { Combobox } from '@headlessui/react';
+import { joinGroupRequest, searchGroups } from '../services/Apis'; // Modifié l'import
+import { GroupSearchResult } from '../types';
+
+const JoinGroupSection: React.FC = () => {
+    const [selectedGroup, setSelectedGroup] = useState<GroupSearchResult | null>(null);
+    const [groups, setGroups] = useState<GroupSearchResult[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    const handleSearch = async (query: string) => {
+        try {
+            setIsLoading(true);
+            // Utilisation de la fonction de service au lieu d'axios directement
+            const results = await searchGroups(query);
+            setGroups(results);
+        } catch (err) {
+            setError('Erreur lors de la recherche');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleSubmit = async () => {
+        if (!selectedGroup) return;
+
+        try {
+            await joinGroupRequest(selectedGroup.id, Number(localStorage.getItem('userId')));
+            setError('');
+            // Réinitialiser la sélection après soumission
+            setSelectedGroup(null);
+        } catch (err) {
+            setError('Erreur lors de la demande');
+        }
+    };
+
+    return (
+        <div className="bg-white shadow-lg rounded-xl p-8 mb-8">
+            <h2 className="text-2xl font-bold text-indigo-700 mb-6">
+                Adhérer à un nouveau groupe
+            </h2>
+
+            <Combobox value={selectedGroup} onChange={setSelectedGroup}>
+                <div className="relative">
+                    <Combobox.Input
+                        className="w-full p-3 border rounded-lg mb-4"
+                        displayValue={(group: GroupSearchResult) => group?.name || ''}
+                        onChange={(e) => handleSearch(e.target.value)}
+                        placeholder="Rechercher un groupe..."
+                    />
+
+                    <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white shadow-lg">
+                        {isLoading ? (
+                            <div className="p-3 text-gray-500">Chargement...</div>
+                        ) : groups.length === 0 ? (
+                            <div className="p-3 text-gray-500">Aucun résultat</div>
+                        ) : (
+                            groups.map((group) => (
+                                <Combobox.Option
+                                    key={group.id}
+                                    value={group}
+                                    className={({ active }) => `p-3 ${active ? 'bg-indigo-100' : ''}`}
+                                >
+                                    {group.name} - {group.members.length} membres
+                                </Combobox.Option>
+                            ))
+                        )}
+                    </Combobox.Options>
+                </div>
+            </Combobox>
+
+            {selectedGroup && (
+                <button
+                    onClick={handleSubmit}
+                    className="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-500 transition"
+                >
+                    Envoyer la demande d'adhésion
+                </button>
+            )}
+
+            {error && <p className="text-red-500 mt-2">{error}</p>}
+        </div>
+    );
+};
+
+export default JoinGroupSection;

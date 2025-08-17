@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "@heroicons/react": "^2.2.0",
+    "@stomp/stompjs": "^7.1.0",
+    "shadcn-ui": "^0.9.5",
+    "sockjs-client": "^1.6.1"
+  },
+  "devDependencies": {
+    "@types/sockjs-client": "^1.5.4"
+  }
+}
