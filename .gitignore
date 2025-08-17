@@ -1,0 +1,15 @@
+# Variables d'environnement
+.env
+.env.local
+.env.production
+
+# Secrets
+application-secrets.properties
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
